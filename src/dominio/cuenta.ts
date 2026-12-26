@@ -38,6 +38,10 @@ export function avanzar(c: Cuenta, dt: number, pulsado: boolean): Cuenta {
 }
 
 export const numero = (c: Cuenta) => Math.max(1, 10 - Math.floor(c.paso))
+/** Tamaño de la cifra justo antes de cambiar. */
+export const LEJOS = 0.72
+/** Encoge a ritmo constante: una curva suave frenaría al final y parecería atascada. */
+export const encogido = (c: Cuenta) => 1 - (1 - LEJOS) * (terminada(c) ? 1 : c.paso % 1)
 /** 0 = impulso, 1 = calma. */
 export const calma = (c: Cuenta) => Math.min(1, c.paso / 10)
 export const terminada = (c: Cuenta) => c.paso >= 10

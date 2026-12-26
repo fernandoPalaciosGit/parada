@@ -17,6 +17,7 @@ h1:focus, h2:focus { outline: 0 }
 .abajo button { pointer-events: auto }
 h1 { position: absolute; inset-inline: 24px; top: 0; transform: translateY(-50%); font-size: 36px; font-weight: 300; line-height: 1.15 }
 .numero { position: absolute; inset-inline: 0; top: -70px; font-size: 140px; font-weight: 200; line-height: 1; transition: color 1s }
+.cifra { display: inline-block; will-change: transform }
 .numero svg { position: absolute; left: calc(50% + 72px); top: 40%; width: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .frase { font-size: 24px; font-weight: 400; min-height: 1.4em; margin-bottom: 10px }
 .frase span { display: inline-block }

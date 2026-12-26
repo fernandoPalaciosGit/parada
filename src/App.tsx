@@ -5,9 +5,10 @@ import { aire, avanzar, calma, frase, INICIO, numero, ola, subiendo, terminada, 
 import { Icono } from './Iconos'
 import { useInstalacion } from './instalacion'
 import { Ojo, type Mando } from './ojo/Ojo'
-import { fondoCss, numeroCss, TAPA, tintaOscura } from './ojo/pintar'
+import { fondoCss, TAPA, tintaOscura } from './ojo/pintar'
 import { Apagar } from './pantallas/Apagar'
 import { Instalar } from './pantallas/Instalar'
+import { Numero } from './pantallas/Numero'
 import { Guardar, Seguimiento } from './pantallas/Seguimiento'
 
 type Hoja = null | 'seguimiento' | 'apagar' | 'instalar' | 'guardar'
@@ -161,19 +162,7 @@ export function App() {
           <div className="arriba">
             <AnimatePresence initial={false}>
               {enJuego && !fin ? (
-                // Cada número se deshace como niebla mientras el siguiente toma forma.
-                <motion.div
-                  key={n}
-                  className="numero"
-                  style={{ color: numeroCss(calma({ paso: 10 - n, suelto: 0 })) }}
-                  initial={{ opacity: 0, scale: 0.82, filter: 'blur(12px)' }}
-                  animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, scale: 1.35, filter: 'blur(18px)' }}
-                  transition={{ duration: 0.9, ease: [0.22, 0.8, 0.3, 1] }}
-                >
-                  {n}
-                  {sube && <motion.svg viewBox="0 0 24 24" initial={{ opacity: 0, y: 14 }} animate={{ opacity: [0, 0.8, 0], y: [14, 0, -10] }} transition={{ duration: 1.5, repeat: Infinity }} aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7" /></motion.svg>}
-                </motion.div>
+                <Numero key={n} n={n} sube={sube} cuenta={cuenta} />
               ) : (
                 <motion.h1 key={fin ? 'fin' : 'reposo'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 0.6 }}>
                   {fin ? 'Ya puedes soltar' : 'Mantén pulsado'}

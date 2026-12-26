@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aire, avanzar, calma, frase, INICIO, MARGEN, numero, ola, SUBIDA, terminada, TOTAL, type Cuenta } from './cuenta'
+import { aire, avanzar, calma, encogido, frase, INICIO, LEJOS, MARGEN, numero, ola, SUBIDA, terminada, TOTAL, type Cuenta } from './cuenta'
 
 const correr = (c: Cuenta, segundos: number, pulsado: boolean) => {
   for (let i = 0; i < Math.round(segundos * 60); i++) c = avanzar(c, 1 / 60, pulsado)
@@ -49,5 +49,18 @@ describe('cuenta', () => {
   })
   it('no pide «soltar» el aire: podría entenderse como soltar el dedo', () => {
     for (let p = 0; p < 10; p += 0.1) expect(frase({ paso: p, suelto: 0 }, true)).not.toMatch(/suelta/i)
+  })
+})
+
+describe('tamaño de la cifra', () => {
+  const en = (paso: number) => encogido({ paso, suelto: 0 })
+  it('nace entera y encoge siempre al mismo ritmo', () => {
+    expect(en(3)).toBe(1)
+    expect(en(3.25) - en(3.5)).toBeCloseTo(en(3.5) - en(3.75))
+    expect(en(3.999)).toBeCloseTo(LEJOS, 2)
+  })
+  it('vuelve a crecer si se suelta el dedo', () => {
+    const c: Cuenta = { paso: 3.8, suelto: MARGEN }
+    expect(encogido(avanzar(c, 0.5, false))).toBeGreaterThan(encogido(c))
   })
 })
