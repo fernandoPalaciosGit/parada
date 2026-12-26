@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { enlaceLlamada, enlaceMensaje, guardar, valido, type Seguimiento as Datos } from '../datos'
 import { Icono } from '../Iconos'
-import { Deslizar } from './Deslizar'
 import { Panel } from './Panel'
 
 type Props = { datos: Datos | null; alCerrar: () => void; alApagar: () => void; alGuardar: () => void; alRepetir?: () => void }
@@ -10,7 +9,8 @@ export function Seguimiento({ datos, alCerrar, alApagar, alGuardar, alRepetir }:
   return (
     <Panel titulo="Cuéntaselo a alguien" alCerrar={alCerrar}>
       {datos ? (
-        <Deslizar texto="Llamar a mi seguimiento" alCompletar={() => location.assign(enlaceLlamada(datos))} />
+        // Enlace nativo: el móvil lo abre siempre y ya pide confirmar antes de marcar.
+        <a className="boton verde" href={enlaceLlamada(datos)} draggable={false}><Icono de="telefono" /> Llamar a mi seguimiento</a>
       ) : (
         <button type="button" className="boton verde" onClick={alGuardar}><Icono de="telefono" /> Añadir a mi seguimiento</button>
       )}

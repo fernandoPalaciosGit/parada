@@ -36,8 +36,6 @@ h1 { position: absolute; inset-inline: 24px; top: 0; transform: translateY(-50%)
 .panel header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 6px; margin-bottom: 4px }
 h2 { font-size: 28px; font-weight: 600; line-height: 1.15 }
 .cerrar { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; background: color-mix(in srgb, currentColor 10%, transparent) }
-.deslizar { position: relative; height: 76px; border-radius: 99px; background: linear-gradient(90deg, #1d5a66, #2f7f8a); color: #fff; display: grid; place-items: center; padding-left: 64px; font-size: 20px; font-weight: 600 }
-.deslizar button { position: absolute; left: 7px; top: 7px; width: 62px; height: 62px; border: 0; border-radius: 50%; background: #fff; color: #1d5a66; display: grid; place-items: center; touch-action: none; cursor: grab }
 form { display: grid; gap: 14px }
 label { display: grid; gap: 6px; font-size: 18px }
 input { height: 56px; border-radius: 18px; border: 1px solid #75615c; background: #0d0908; padding: 0 16px; font-size: 19px; width: 100% }
