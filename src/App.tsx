@@ -117,7 +117,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
     <main className={oscura ? 'app oscura' : 'app'}>
-      <Ojo mando={mando} altura={hoja ? 0.25 : 0.5} alPintar={alPintar} alLatir={alLatir} />
+      <Ojo mando={mando} altura={hoja ? 0.25 : 0.55} alPintar={alPintar} alLatir={alLatir} />
       <button
         ref={zona}
         type="button"
@@ -165,7 +165,9 @@ export function App() {
       />
       {!hoja && (
         <>
+          {/* Todo lo que hay que leer va por encima del ojo: el dedo y la mano tapan lo de abajo. */}
           <div className="arriba">
+            <div className="cuenta">
             <AnimatePresence initial={false}>
               {enJuego && !fin ? (
                 // Cada número se deshace como niebla mientras el siguiente toma forma.
@@ -187,11 +189,12 @@ export function App() {
                 </motion.h1>
               )}
             </AnimatePresence>
+            </div>
+            <p className="frase" aria-live="polite">
+              <motion.span key={texto} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>{texto}</motion.span>
+            </p>
           </div>
           <div className="abajo">
-            <p className="frase" aria-live="polite">
-              <motion.span key={texto} initial={{ opacity: 0, y: 8, filter: 'blur(5px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.6 }}>{texto}</motion.span>
-            </p>
             {enJuego ? (
               <motion.button key="llamar" type="button" className="pastilla" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.7 }} onClick={() => setHoja('seguimiento')}><Icono de="telefono" t={20} /> Llamar a mi seguimiento</motion.button>
             ) : (

@@ -25,7 +25,7 @@ export const contraste = (a: RGB, b: RGB) => {
 }
 /** Cambia la tinta justo cuando la oscura pasa a leerse mejor que la clara. */
 export function tintaOscura(c: number) {
-  const b = fondo(Math.max(0, c - 0.08))
+  const b = fondo(Math.max(0, c - 0.1))
   return contraste(OSCURO, b) > contraste(NUMERO[2], b)
 }
 export const fondoCss = (c: number) => css(fondo(c))
