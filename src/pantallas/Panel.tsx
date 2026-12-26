@@ -13,7 +13,7 @@ export function Panel({ titulo, alCerrar, oscuro, children }: { titulo: string; 
       initial={{ y: '105%' }}
       animate={{ y: 0 }}
       exit={{ y: '105%' }}
-      transition={{ type: 'spring', stiffness: 210, damping: 27 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 38 }}
       onKeyDown={(e) => e.key === 'Escape' && alCerrar()}
     >
       <header>
@@ -22,7 +22,7 @@ export function Panel({ titulo, alCerrar, oscuro, children }: { titulo: string; 
       </header>
       {/* El contenido llega en cascada, detrás del panel. */}
       {Children.toArray(children).map((hijo, i) => (
-        <motion.div key={i} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16 + i * 0.09, type: 'spring', stiffness: 240, damping: 24 }}>{hijo}</motion.div>
+        <motion.div key={i} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 + i * 0.04, type: 'spring', stiffness: 380, damping: 32 }}>{hijo}</motion.div>
       ))}
     </motion.section>
   )
