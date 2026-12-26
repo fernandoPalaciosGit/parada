@@ -40,8 +40,13 @@ export function avanzar(c: Cuenta, dt: number, pulsado: boolean): Cuenta {
 export const numero = (c: Cuenta) => Math.max(1, 10 - Math.floor(c.paso))
 /** Tamaño de la cifra justo antes de cambiar. */
 export const LEJOS = 0.72
-/** Encoge a ritmo constante: una curva suave frenaría al final y parecería atascada. */
-export const encogido = (c: Cuenta) => 1 - (1 - LEJOS) * (terminada(c) ? 1 : c.paso % 1)
+/** Números en los que se pide coger aire: el 8, el 4 y el 2. En el 6 vuelve la ola. */
+const cogeAire = (i: number) => i % 2 === 0 && i !== 0 && i !== 4
+/**
+ * Encoge a ritmo constante: una curva suave frenaría al final y parecería atascada.
+ * Al coger aire se queda entera, porque el ojo crece y encoger lo contradiría.
+ */
+export const encogido = (c: Cuenta) => (cogeAire(Math.floor(c.paso)) ? 1 : 1 - (1 - LEJOS) * (terminada(c) ? 1 : c.paso % 1))
 /** 0 = impulso, 1 = calma. */
 export const calma = (c: Cuenta) => Math.min(1, c.paso / 10)
 export const terminada = (c: Cuenta) => c.paso >= 10
@@ -70,5 +75,5 @@ export function frase(c: Cuenta, pulsado: boolean): string {
   if (i === 1) return 'Quédate'
   if (i === 4) return 'Viene otra ola'
   if (i === 5) return 'Déjala pasar'
-  return i % 2 === 0 ? 'Coge aire' : 'Saca el aire'
+  return cogeAire(i) ? 'Coge aire' : 'Saca el aire'
 }

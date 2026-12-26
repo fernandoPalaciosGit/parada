@@ -59,6 +59,13 @@ describe('tamaño de la cifra', () => {
     expect(en(3.25) - en(3.5)).toBeCloseTo(en(3.5) - en(3.75))
     expect(en(3.999)).toBeCloseTo(LEJOS, 2)
   })
+  it('solo se queda entera mientras se coge aire', () => {
+    for (let i = 0; i < 10; i++) {
+      const c: Cuenta = { paso: i + 0.9, suelto: 0 }
+      if (frase(c, true) === 'Coge aire') expect(encogido(c)).toBe(1)
+      else expect(encogido(c)).toBeLessThan(0.8)
+    }
+  })
   it('vuelve a crecer si se suelta el dedo', () => {
     const c: Cuenta = { paso: 3.8, suelto: MARGEN }
     expect(encogido(avanzar(c, 0.5, false))).toBeGreaterThan(encogido(c))

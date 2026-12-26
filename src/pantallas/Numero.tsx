@@ -5,7 +5,7 @@ import { numeroCss } from '../ojo/pintar'
 
 type Props = { n: number; sube: boolean; cuenta: RefObject<Cuenta> }
 
-/** La cifra se aleja sin pausa mientras dura, y la siguiente vuelve a nacer a tamaño completo. */
+/** La cifra se aleja sin pausa mientras dura, salvo al coger aire, y la siguiente vuelve a nacer a tamaño completo. */
 export function Numero({ n, sube, cuenta }: Props) {
   const cifra = useRef<HTMLSpanElement>(null)
   const quieto = useReducedMotion()
