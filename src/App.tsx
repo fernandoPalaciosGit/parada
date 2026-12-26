@@ -57,7 +57,8 @@ export function App() {
 
   useEffect(() => {
     if (!vista.fin) return
-    const t = setTimeout(() => setHoja('seguimiento'), vista.libre ? 1100 : 7000)
+    // Al levantar el dedo, el panel sale ya: cualquier espera parece un atasco.
+    const t = setTimeout(() => setHoja('seguimiento'), vista.libre ? 0 : 7000)
     return () => clearTimeout(t)
   }, [vista.fin, vista.libre])
 
@@ -137,6 +138,12 @@ export function App() {
           mando.current.pulsado = false
         }}
         onPointerCancel={() => {
+          puntero.current = null
+          mando.current.pulsado = false
+        }}
+        onLostPointerCapture={(e) => {
+          // Red de seguridad: si el sistema se traga el aviso de soltar, el dedo no se queda «puesto».
+          if (e.pointerId !== puntero.current) return
           puntero.current = null
           mando.current.pulsado = false
         }}
