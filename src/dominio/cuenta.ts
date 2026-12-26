@@ -60,7 +60,7 @@ export function ola(c: Cuenta) {
 
 export function frase(c: Cuenta, pulsado: boolean): string {
   if (terminada(c)) return ''
-  if (!pulsado) return c.suelto > 0.35 ? 'Vuelve a apoyar el dedo' : ''
+  if (!pulsado) return c.suelto > 0.35 ? 'Vuelve a pulsar' : ''
   const i = Math.floor(c.paso)
   if (i === 0) return 'Has parado'
   if (i === 1) return 'Quédate'
