@@ -23,6 +23,7 @@ export function App() {
   const cuenta = useRef<Cuenta>(INICIO)
   const jugando = useRef(false)
   const puntero = useRef<number | null>(null)
+  const zona = useRef<HTMLButtonElement>(null)
 
   const reposo = useCallback(() => {
     cuenta.current = INICIO
@@ -82,6 +83,18 @@ export function App() {
     }
   }, [])
 
+  // iOS abre su lupa de texto al tocar y volver a mantener, aunque nada sea seleccionable (WebKit 251572).
+  // Solo lo evita cancelar el toque, y React registra `touchstart` como pasivo: hay que escucharlo a mano.
+  useEffect(() => {
+    const z = zona.current
+    const sinLupa = (e: TouchEvent) => {
+      // Sin puntero activo es un lector de pantalla: necesita que el toque acabe en clic.
+      if (puntero.current !== null && e.cancelable) e.preventDefault()
+    }
+    z?.addEventListener('touchstart', sinLupa, { passive: false })
+    return () => z?.removeEventListener('touchstart', sinLupa)
+  }, [])
+
   const situar = (e: PointerEvent<HTMLElement>) => {
     const c = e.currentTarget.getBoundingClientRect()
     mando.current.dedo = { x: e.clientX - c.left, y: e.clientY - c.top }
@@ -105,6 +118,7 @@ export function App() {
     <main className={oscura ? 'app oscura' : 'app'}>
       <Ojo mando={mando} altura={hoja ? 0.25 : 0.5} alPintar={alPintar} alLatir={alLatir} />
       <button
+        ref={zona}
         type="button"
         className="zona"
         aria-label={enJuego ? `Va por el ${n}. Mantén pulsado` : 'Mantén pulsado'}
