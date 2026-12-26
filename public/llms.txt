@@ -1,0 +1,10 @@
+# Parada
+
+> Botón web en español para frenar un impulso: se mantiene pulsado mientras una cuenta baja del 10 al 1 al ritmo de la respiración, en menos de un minuto, y la pantalla pasa del rojo a la calma.
+
+- [Abrir Parada](https://parada.estoyenello.app/): al terminar propone llamar a la persona que te acompaña, enviarle un mensaje o apagar el móvil. Si se levanta el dedo, la cuenta sube despacio y se puede seguir.
+- [Estoy en ello](https://estoyenello.app/): la portada, con la rueda de la vida y la rueda de las emociones.
+
+El teléfono que se guarda se queda en el navegador de cada persona.
+
+Uso: gratis, en español, sin cuenta ni anuncios. Se puede instalar en el móvil. No diagnostica ni sustituye a un profesional. En una urgencia en España, el 112.

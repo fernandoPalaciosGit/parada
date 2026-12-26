@@ -4,22 +4,82 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#050404" />
-    <meta name="robots" content="noindex" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://parada.estoyenello.app/" />
     <meta name="apple-mobile-web-app-title" content="Parada" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icono-192.png" />
     <link rel="apple-touch-icon" href="/icono-180.png" />
-    <title>Parada</title>
-    <meta name="description" content="Mantén pulsado, respira y llama a alguien." />
+    <title>Parada: botón para frenar un impulso respirando</title>
+    <meta name="description" content="Mantén pulsado el botón y respira mientras la cuenta baja del 10 al 1. En menos de un minuto, llama a alguien. Gratis y sin cuenta." />
+    <!-- Vista previa al compartir: icono cuadrado y pequeño, con dirección absoluta. -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Estoy en ello" />
+    <meta property="og:locale" content="es_ES" />
     <meta property="og:title" content="Parada" />
     <meta property="og:description" content="Mantén pulsado, respira y llama a alguien." />
     <meta property="og:url" content="https://parada.estoyenello.app/" />
     <meta property="og:image" content="https://parada.estoyenello.app/icono-180.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="180" />
+    <meta property="og:image:height" content="180" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://parada.estoyenello.app/#web",
+            "name": "Parada",
+            "url": "https://parada.estoyenello.app/",
+            "inLanguage": "es",
+            "description": "Mantén pulsado el botón y respira mientras la cuenta baja del 10 al 1. En menos de un minuto, llama a alguien. Gratis y sin cuenta.",
+            "publisher": {
+              "@id": "https://estoyenello.app/#organizacion"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://estoyenello.app/#organizacion",
+            "name": "Estoy en ello",
+            "url": "https://estoyenello.app/",
+            "logo": "https://estoyenello.app/icono-180.png"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://parada.estoyenello.app/#app",
+            "name": "Parada",
+            "url": "https://parada.estoyenello.app/",
+            "description": "Mantén pulsado el botón y respira mientras la cuenta baja del 10 al 1. En menos de un minuto, llama a alguien. Gratis y sin cuenta.",
+            "inLanguage": "es",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requiere JavaScript",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": 0,
+              "priceCurrency": "EUR"
+            },
+            "featureList": [
+              "Cuenta atrás del 10 al 1 que se mantiene con el dedo",
+              "Respiración guiada",
+              "Llamada o mensaje a la persona que te acompaña",
+              "Instalable en el móvil"
+            ],
+            "image": "https://parada.estoyenello.app/icono-180.png",
+            "publisher": {
+              "@id": "https://estoyenello.app/#organizacion"
+            }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--entrada--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

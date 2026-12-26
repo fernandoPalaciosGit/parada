@@ -5,3 +5,7 @@ Botón rojo que se mantiene pulsado mientras una cuenta baja del 10 al 1 y la pa
 - `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm build`
 - Los iconos se generan con `scripts/iconos.html`, que usa el mismo dibujo que la app.
 - Los datos se guardan solo en el navegador (`parada:seguimiento`). No cambiar la clave.
+
+## Buscadores y asistentes de IA
+
+`src/Entrada.tsx` se escribe en el HTML al compilar, porque muchos robots no ejecutan JavaScript; la app lo sustituye al arrancar. Título, descripción y datos estructurados están en `index.html`; los permisos, en `public/robots.txt`; el resumen para asistentes, en `public/llms.txt`.
