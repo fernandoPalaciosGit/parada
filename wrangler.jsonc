@@ -1,0 +1,6 @@
+{
+  "name": "parada",
+  "compatibility_date": "2026-12-26",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "parada.estoyenello.app", "custom_domain": true }]
+}
