@@ -29,11 +29,14 @@ it('no cancela el toque de un lector de pantalla, que llega sin puntero', () => 
 
 it('la cinta cambia entre el ojo y la flor, y el móvil lo recuerda', () => {
   render(<App />)
-  fireEvent.click(screen.getByLabelText('Cambiar a la flor'))
-  expect(screen.getByLabelText('Cambiar al ojo')).toBeTruthy()
+  // La primera vez sale la flor.
+  fireEvent.click(screen.getByLabelText('Cambiar al ojo'))
+  expect(screen.getByLabelText('Cambiar a la flor')).toBeTruthy()
   expect(screen.getByText('Mantén pulsado')).toBeTruthy()
   cleanup()
   render(<App />)
-  fireEvent.click(screen.getByLabelText('Cambiar al ojo'))
-  expect(screen.getByLabelText('Cambiar a la flor')).toBeTruthy()
+  fireEvent.click(screen.getByLabelText('Cambiar a la flor'))
+  cleanup()
+  render(<App />)
+  expect(screen.getByLabelText('Cambiar al ojo')).toBeTruthy()
 })

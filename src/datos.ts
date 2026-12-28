@@ -36,9 +36,9 @@ const CLAVE_MODO = 'parada:modo'
 export type Modo = 'ojo' | 'flor'
 export function leerModo(): Modo {
   try {
-    return localStorage.getItem(CLAVE_MODO) === 'flor' ? 'flor' : 'ojo'
+    return localStorage.getItem(CLAVE_MODO) === 'ojo' ? 'ojo' : 'flor'
   } catch {
-    return 'ojo'
+    return 'flor'
   }
 }
 export function guardarModo(m: Modo) {

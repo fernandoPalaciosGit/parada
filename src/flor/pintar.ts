@@ -4,18 +4,19 @@ type RGB = readonly [number, number, number]
 const css = (c: RGB, a = 1) => `rgba(${c.map(Math.round).join()},${a})`
 const mezcla = (a: RGB, b: RGB, t: number): RGB => [entre(a[0], b[0], t), entre(a[1], b[1], t), entre(a[2], b[2], t)]
 
-/** Los rotuladores de la pizarra. */
-const TINTA: RGB = [18, 32, 34]
-const TURQUESA: RGB = [22, 160, 140]
-const CORAL: RGB = [212, 72, 58]
-const ROSA: RGB = [244, 72, 156]
-const COLORES = [TURQUESA, CORAL, ROSA]
+/** Berenjena en vez de negro: la misma tinta contrasta con la noche y con la mañana. */
+const TINTA: RGB = [52, 18, 72]
+const SOL: RGB = [255, 178, 24]
+const CORAL: RGB = [255, 98, 72]
+const ORQUIDEA: RGB = [206, 78, 190]
+const HOJA: RGB = [58, 158, 84]
+const COLORES = [SOL, CORAL, ORQUIDEA]
 
-/** Papel verde menta, como el del logo: empieza apagado y acaba con luz de mañana. */
-const PAPEL: readonly [RGB, RGB][] = [[[196, 212, 200], [232, 250, 240]], [[160, 188, 176], [255, 226, 220]]]
+/** Un amanecer: del violeta frío de antes de que salga el sol a una mañana crema y melocotón. */
+const PAPEL: readonly [RGB, RGB][] = [[[182, 170, 218], [255, 246, 218]], [[146, 131, 192], [255, 203, 170]]]
 export const papel = (c: number, abajo = 0): RGB => mezcla(mezcla(...PAPEL[0], c), mezcla(...PAPEL[1], c), abajo)
 export const papelCss = (c: number) => css(papel(c))
-export const colorCifra = (c: number): RGB => (c < 0.5 ? mezcla([140, 34, 28], [150, 20, 88], c * 2) : mezcla([150, 20, 88], [6, 96, 88], c * 2 - 1))
+export const colorCifra = (c: number): RGB => (c < 0.5 ? mezcla([84, 16, 96], [140, 20, 96], c * 2) : mezcla([140, 20, 96], [178, 58, 20], c * 2 - 1))
 export const cifraCss = (c: number) => css(colorCifra(c))
 
 export type Trazo = {
@@ -57,6 +58,12 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
     }
     x.stroke()
   }
+  const relleno = (p: readonly Punto[], color: string) => {
+    x.fillStyle = color
+    x.beginPath()
+    for (const q of p) x.lineTo(...q)
+    x.fill()
+  }
   const mancha = (px: number, py: number, r: number, color: RGB, a: number, borde = 0.75) => {
     if (r <= 0 || a <= 0) return
     const g = x.createRadialGradient(px, py, 0, px, py, r)
@@ -76,7 +83,8 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
   x.fillRect(0, 0, W, H)
   x.save()
   x.lineCap = x.lineJoin = 'round'
-  mancha(cx, cy, R * 1.9, [255, 255, 250], 0.25 + 0.5 * c, 0.2)
+  // El sol sale detrás de la flor.
+  mancha(cx, cy, R * (1.7 + 0.5 * c), mezcla([226, 214, 246], [255, 222, 120], c), 0.45 + 0.3 * c, 0.2)
 
   x.globalCompositeOperation = 'multiply'
   enredaderas()
@@ -100,15 +108,21 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
     const p = curva(TALLO, nuevo)
     const visto = limite(o.dibujo * 3) * (p.length - 1)
     const lazo = suave((c - 0.12) / 0.3)
+    x.globalCompositeOperation = 'source-over'
     for (let i = 1; i <= visto; i++) trazar([p[i - 1], p[i]], { color: css(TINTA), ancho: entre(56, 24, nuevo) * (1 - 0.85 * (i / p.length) ** 3) }, 0, 0)
-    COLORES.forEach((color, n) => trazar(p.map(([a, b]): Punto => [a + (n - 1) * 26, b]), { color: css(color, 0.75), ancho: 11, hasta: suave(c * 6 - n * 0.4) }, n))
+    // La savia: el tallo reverdece por dentro nada más empezar.
+    trazar(p, { color: css([108, 200, 104]), ancho: 11, hasta: 0.86 * suave(c * 7) }, 0, 0)
+    x.globalCompositeOperation = 'multiply'
+    ;[HOJA, HOJA, CORAL].forEach((color, n) => trazar(p.map(([a, b]): Punto => [a + (n - 1) * 26, b]), { color: css(color, 0.8), ancho: 11, hasta: suave(c * 6 - n * 0.4) }, n))
     HOJAS.forEach((h, n) => {
       const hoja = curva(h, lazo)
       if (lazo > 0) {
-        x.fillStyle = css(n ? CORAL : ROSA, 0.3 * lazo)
-        x.beginPath()
-        for (const q of hoja) x.lineTo(...q)
-        x.fill()
+        x.globalCompositeOperation = 'source-over'
+        const flor = n ? CORAL : ORQUIDEA
+        const color = lazo < 0.5 ? mezcla(HOJA, SOL, lazo * 2) : mezcla(SOL, flor, lazo * 2 - 1)
+        relleno(hoja, css([255, 250, 236], Math.min(1, lazo * 4)))
+        x.globalCompositeOperation = 'multiply'
+        relleno(hoja, css(color, 0.8 * Math.min(1, lazo * 4)))
       }
       trazar(hoja, { color: css(TINTA), ancho: entre(17, 13, lazo), hasta: limite(o.dibujo * 3 - 0.8) }, n)
       COLORES.slice(0, 2).forEach((color, m) => trazar(hoja.map(([a, b]): Punto => [a + (m ? 12 : -12), b + 14]), { color: css(color, 0.8), ancho: 11, hasta: lazo }, n + m))
@@ -137,14 +151,20 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
       })
     if (s > 0) {
       const color = COLORES[i % 3]
-      mancha(px, py, rx * 1.12 * s, color, 0.34 * s, 0.82)
-      mancha(px - rx * 0.25, py - ry * 0.3, rx * 0.7 * s, color, 0.16 * s, 0.4)
+      // Primero papel limpio y encima el color: así brilla también sobre el violeta.
+      x.globalCompositeOperation = 'source-over'
+      relleno(anillo(0.99 * s), css([255, 250, 236], 0.95))
+      x.globalCompositeOperation = 'multiply'
+      relleno(anillo(0.99 * s), css(color, 0.72))
+      mancha(px + rx * 0.2, py + ry * 0.35, rx * 0.8 * s, color, 0.35 * s, 0.4)
       COLORES.forEach((tono, n) => {
         const w = n * 2.1 + i + (quieto ? 0 : t * 0.35 * (i % 2 ? 1 : -1))
         const lejos = 14 + 40 * (1 - s)
         trazar(anillo(1.02 + n * 0.045, Math.cos(w) * lejos, Math.sin(w) * lejos, w, Math.PI * 2.25), { color: css(tono, 0.85), ancho: 12, hasta: limite(p * 1.5 - n * 0.2) }, i + n)
       })
-      trazar(anillo(0.58, 0, 0, fuera - 1.1 + (quieto ? 0 : Math.sin(t * 0.7 + i) * 0.4), 1.9), { color: css(ROSA, 0.9), ancho: 17, hasta: limite(p * 2 - 1) }, i, temblor * 0.4)
+      x.globalCompositeOperation = 'source-over'
+      trazar(anillo(0.58, 0, 0, -2.7 + (quieto ? 0 : Math.sin(t * 0.7 + i) * 0.25), 1.3), { color: css([255, 252, 240], 0.95), ancho: 19, hasta: limite(p * 2 - 1) }, i, temblor * 0.4)
+      x.globalCompositeOperation = 'multiply'
     }
     trazar(anillo(1), { color: css(TINTA), ancho: entre(23, 12, s), hasta: limite(o.dibujo * 2.6 - 0.7 - i * 0.09) }, i)
   }
@@ -160,7 +180,7 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
     }
     // El papel tapa los pétalos por detrás; mientras se dibuja, entra con el trazo.
     x.globalCompositeOperation = 'source-over'
-    x.fillStyle = css(mezcla(papel(c, 0.4), [255, 255, 252], 0.15 + 0.45 * c), limite(o.dibujo * 3 - 0.6))
+    x.fillStyle = css(mezcla(papel(c, 0.4), [255, 252, 242], 0.35 + 0.5 * c), limite(o.dibujo * 3 - 0.6))
     forma()
     x.fill()
     x.globalCompositeOperation = 'multiply'
@@ -169,8 +189,8 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
     x.clip()
     const rubor = (1 - c) * 0.2 * o.golpe + 0.26 * tension
     mancha(760 + vx * 0.35, 800, 620, CORAL, rubor, 0.3)
-    mancha(500, 780, 260 * nuevo, ROSA, 0.4 * nuevo, 0.2)
-    mancha(1020, 780, 260 * nuevo, ROSA, 0.4 * nuevo, 0.2)
+    mancha(500, 780, 260 * nuevo, CORAL, 0.45 * nuevo, 0.2)
+    mancha(1020, 780, 260 * nuevo, CORAL, 0.45 * nuevo, 0.2)
     x.restore()
     COLORES.forEach((color, n) => {
       const d = (n - 1) * 16 + (n === 1 ? 9 : 0)
@@ -179,13 +199,13 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
     trazar(p, { color: css(TINTA), ancho: entre(25, 17, nuevo), hasta: limite(o.dibujo * 2.4 - 0.4) }, 1)
 
     const boca = centrar(curva(SONRISA, limite(nuevo - 0.35 * tension + 0.08 * o.aire)), 0.8)
-    trazar(boca.map(([a, b]): Punto => [a + 10, b - 26]), { color: css(ROSA, 0.85), ancho: 14, hasta: suave(c * 3 - 1.5) }, 3)
-    trazar(boca.map(([a, b]): Punto => [a - 4, b + 20]), { color: css(TURQUESA, 0.85), ancho: 12, hasta: suave(c * 3 - 1.8) }, 4)
+    trazar(boca.map(([a, b]): Punto => [a + 10, b - 26]), { color: css(CORAL, 0.85), ancho: 14, hasta: suave(c * 3 - 1.5) }, 3)
+    trazar(boca.map(([a, b]): Punto => [a - 4, b + 20]), { color: css(SOL, 0.95), ancho: 13, hasta: suave(c * 3 - 1.8) }, 4)
     trazar(boca, { color: css(TINTA), ancho: entre(29, 20, nuevo), hasta: limite(o.dibujo * 4 - 3) }, 2)
     OJOS.forEach((ojo, n) => {
       const q = centrar(curva([ojo, ojo], 0), 0.8)
       trazar(q, { color: css(TINTA), ancho: 20, hasta: suave(c * 6 - 1.9 - n * 0.3) }, n)
-      trazar(q.map(([a, b]): Punto => [a + 5, b + 20]), { color: css(TURQUESA, 0.7), ancho: 10, hasta: suave(c * 6 - 2.6 - n * 0.3) }, n)
+      trazar(q.map(([a, b]): Punto => [a + 5, b + 20]), { color: css(ORQUIDEA, 0.7), ancho: 10, hasta: suave(c * 6 - 2.6 - n * 0.3) }, n)
     })
   }
 
@@ -253,7 +273,7 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
         }
         p.push([px, py])
       }
-      trazar(p.map(([a, b]): Punto => [a + 4, b + 3]), { color: css(TURQUESA, 0.9), ancho: 3, hasta: limite(crece * 1.05) }, 0, 0)
+      trazar(p.map(([a, b]): Punto => [a + 4, b + 3]), { color: css(HOJA, 0.95), ancho: 3.4, hasta: limite(crece * 1.05) }, 0, 0)
       trazar(p, { color: css(TINTA, 0.75), ancho: 2.4, hasta: limite(crece * 1.05 - 0.05) }, 0, 0)
       ;[0.34, 0.62, 0.82, 1].forEach((donde, n) => {
         const brota = suave((crece - donde * 0.955) / 0.045)
@@ -266,7 +286,7 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
     for (let i = 0; i < 6; i++) {
       const w = (i / 6) * Math.PI * 2 + (quieto ? 0 : t * 0.25)
       const [ax, ay] = [px + Math.cos(w) * r, py + Math.sin(w) * r]
-      x.fillStyle = css(COLORES[n % 3], 0.4)
+      x.fillStyle = css(COLORES[n % 3], 0.65)
       x.strokeStyle = css(COLORES[n % 3])
       x.lineWidth = 1.8
       x.beginPath()

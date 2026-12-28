@@ -100,6 +100,10 @@ export function App() {
     return () => z?.removeEventListener('touchstart', sinLupa)
   }, [])
 
+  useEffect(() => {
+    document.documentElement.dataset.modo = modo
+  }, [modo])
+
   const situar = (e: PointerEvent<HTMLElement>) => {
     const c = e.currentTarget.getBoundingClientRect()
     mando.current.dedo = { x: e.clientX - c.left, y: e.clientY - c.top }
@@ -125,7 +129,7 @@ export function App() {
   const { jugando: enJuego, n, texto, sube, oscura, fin } = vista
   return (
     <MotionConfig reducedMotion="user">
-    <main className={oscura || modo === 'flor' ? 'app oscura' : 'app'}>
+    <main className={modo === 'flor' ? 'app oscura flor' : oscura ? 'app oscura' : 'app'}>
       <Ojo mando={mando} modo={modo} altura={hoja ? 0.25 : modo === 'flor' ? 0.52 : 0.55} alPintar={alPintar} alLatir={alLatir} />
       <button
         ref={zona}
