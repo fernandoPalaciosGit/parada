@@ -59,3 +59,8 @@ input { height: 56px; border-radius: 18px; border: 1px solid #75615c; background
 .entrada > * + * { margin-top: 18px }
 .entrada ol { padding-left: 24px; display: grid; gap: 10px }
 @keyframes entrar { from { opacity: 0 } }
+/* Cinta en la esquina. Solo la tela recibe el toque: el resto del cuadrado sigue siendo zona de pulsar. */
+.cinta { --lado: calc(116px + env(safe-area-inset-top)); position: absolute; top: 0; right: 0; width: var(--lado); height: var(--lado); padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .35)) }
+.tela { position: absolute; inset: 0; pointer-events: auto; clip-path: polygon(0 0, 60px 0, 100% calc(100% - 60px), 100% 100%); color: #12262b; background: linear-gradient(45deg, transparent 50%, #8fc4b0 50%, #bfe3d3 calc(50% + 5px), #bfe3d3 calc(50% + 37px), #8fc4b0 calc(50% + 43px)) }
+.a-ojo .tela { background: linear-gradient(45deg, transparent 50%, #000 50%, #241816 calc(50% + 5px), #241816 calc(50% + 37px), #000 calc(50% + 43px)) }
+.dibujo { position: absolute; left: calc(50% + 15px); top: calc(50% - 15px); transform: translate(-50%, -50%) rotate(45deg); display: grid }

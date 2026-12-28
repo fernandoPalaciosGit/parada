@@ -31,3 +31,20 @@ export function enlaceMensaje(s: Seguimiento | null) {
   const n = s ? internacional(s.telefono) : ''
   return `https://wa.me/${n.startsWith('+') ? n.slice(1) : ''}?text=${texto}`
 }
+
+const CLAVE_MODO = 'parada:modo'
+export type Modo = 'ojo' | 'flor'
+export function leerModo(): Modo {
+  try {
+    return localStorage.getItem(CLAVE_MODO) === 'flor' ? 'flor' : 'ojo'
+  } catch {
+    return 'ojo'
+  }
+}
+export function guardarModo(m: Modo) {
+  try {
+    localStorage.setItem(CLAVE_MODO, m)
+  } catch {
+    // Sin almacenamiento, la elección dura lo que dure la visita.
+  }
+}
