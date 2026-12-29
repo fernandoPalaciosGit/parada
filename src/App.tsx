@@ -1,6 +1,8 @@
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Cinta } from './Cinta'
+import { Pegatina } from './compartir/Pegatina'
+import { Regalo } from './compartir/Regalo'
 import { guardarModo, leer, leerModo, type Modo } from './datos'
 import { aire, avanzar, calma, frase, INICIO, numero, ola, subiendo, terminada, type Cuenta } from './dominio/cuenta'
 import { papelCss } from './flor/pintar'
@@ -20,6 +22,9 @@ const REPOSO: Vista = { jugando: false, n: 10, texto: '', sube: false, oscura: f
 export function App() {
   const [vista, setVista] = useState(REPOSO)
   const [hoja, setHoja] = useState<Hoja>(null)
+  const [regalo, setRegalo] = useState(false)
+  const [compartiendo, setCompartiendo] = useState(false)
+  const pagina = useRef<HTMLDivElement>(null)
   const [datos, setDatos] = useState(leer)
   const [modo, setModo] = useState<Modo>(leerModo)
   const { modo: instalacion, instalar } = useInstalacion()
@@ -35,6 +40,7 @@ export function App() {
     mando.current = { ...mando.current, pulsado: false, dedo: null, aire: null, ola: 0 }
     setVista(REPOSO)
     setHoja(null)
+    setRegalo(false)
   }, [])
 
   const alPintar = useCallback((dt: number) => {
@@ -122,7 +128,13 @@ export function App() {
   const cerrar = () => {
     if (hoja === 'guardar') setDatos(leer())
     if (hoja === 'apagar' || (hoja === 'guardar' && jugando.current)) setHoja('seguimiento')
-    else if (hoja === 'seguimiento') reposo()
+    else if (hoja === 'seguimiento') {
+      // El regalo llega solo con la cuenta acabada y después de cerrar el panel: antes va la llamada.
+      if (modo === 'flor' && terminada(cuenta.current)) {
+        setHoja(null)
+        setRegalo(true)
+      } else reposo()
+    }
     else setHoja(null)
   }
 
@@ -130,13 +142,14 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
     <main className={modo === 'flor' ? 'app oscura flor' : oscura ? 'app oscura' : 'app'}>
+      <div ref={pagina} className="pagina" inert={compartiendo}>
       <Ojo mando={mando} modo={modo} altura={hoja ? 0.25 : modo === 'flor' ? 0.52 : 0.55} alPintar={alPintar} alLatir={alLatir} />
       <button
         ref={zona}
         type="button"
         className="zona"
         aria-label={enJuego ? `Va por el ${n}. Mantén pulsado` : 'Mantén pulsado'}
-        inert={hoja !== null}
+        inert={hoja !== null || regalo}
         onPointerDown={(e) => {
           if (puntero.current !== null || (e.pointerType === 'mouse' && e.button)) return
           puntero.current = e.pointerId
@@ -185,8 +198,8 @@ export function App() {
               {enJuego && !fin ? (
                 <Numero key={n} n={n} sube={sube} cuenta={cuenta} modo={modo} />
               ) : (
-                <motion.h1 key={fin ? 'fin' : 'reposo'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 0.6 }}>
-                  {fin ? 'Ya puedes soltar' : 'Mantén pulsado'}
+                <motion.h1 key={regalo ? 'regalo' : fin ? 'fin' : 'reposo'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 0.6 }}>
+                  {regalo ? 'Regala una pausa' : fin ? 'Ya puedes soltar' : 'Mantén pulsado'}
                 </motion.h1>
               )}
             </AnimatePresence>
@@ -196,7 +209,9 @@ export function App() {
             </p>
           </div>
           <div className="abajo">
-            {enJuego ? (
+            {regalo ? (
+              <Regalo alAcabar={reposo} />
+            ) : enJuego ? (
               <motion.button key="llamar" type="button" className="pastilla" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.7 }} onClick={() => setHoja('seguimiento')}><Icono de="telefono" t={20} /> Llamar a mi seguimiento</motion.button>
             ) : (
               <motion.div key="inicio" className="inicio" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
@@ -214,6 +229,8 @@ export function App() {
         {hoja === 'instalar' && <Instalar key="i" alCerrar={cerrar} />}
         {hoja === 'guardar' && <Guardar key="g" datos={datos} alCerrar={cerrar} />}
       </AnimatePresence>
+      </div>
+      <Pegatina pagina={pagina} visible={!hoja && !enJuego} alAbrir={setCompartiendo} />
     </main>
     </MotionConfig>
   )
