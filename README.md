@@ -4,7 +4,7 @@ Botón que se mantiene pulsado mientras una cuenta baja del 10 al 1 y la pantall
 
 - `pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm build`
 - Dos modalidades con la misma cuenta y los mismos textos: el ojo (`src/ojo/`) y la flor (`src/flor/`). La cinta de la esquina cambia de una a otra y el navegador lo recuerda (`parada:modo`); la primera vez sale la flor.
-- Los iconos se generan con `scripts/iconos.html`, que usa el mismo dibujo que la app.
+- Los iconos se generan con `scripts/iconos.html`, que usa la misma flor que la app.
 - Los datos se guardan solo en el navegador (`parada:seguimiento`). No cambiar la clave.
 
 ## Buscadores y asistentes de IA

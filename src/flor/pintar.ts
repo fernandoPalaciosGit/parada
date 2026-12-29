@@ -1,4 +1,4 @@
-import { CENTRO, CORAZON, curva, despierto, entre, HOJAS, limite, OJOS, PETALOS, PIE, SONRISA, suave, TALLO, UNIDAD, type Punto } from './figura'
+import { boca, CENTRO, CORAZON, curva, despierto, entre, HOJAS, limite, OJOS, PETALOS, PIE, suave, TALLO, UNIDAD, type Punto } from './figura'
 
 type RGB = readonly [number, number, number]
 const css = (c: RGB, a = 1) => `rgba(${c.map(Math.round).join()},${a})`
@@ -31,6 +31,8 @@ export type Trazo = {
   /** Cuánto se ha dibujado ya el logo, de 0 a 1. */
   dibujo: number
   dx: number; dy: number; t: number; quieto: boolean
+  /** Solo la flor, sin lo que la rodea: para el icono. */
+  sola?: boolean
 }
 
 type Pincel = { color: string; ancho: number; hasta?: number; desde?: number }
@@ -87,8 +89,10 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
   mancha(cx, cy, R * (1.7 + 0.5 * c), mezcla([226, 214, 246], [255, 222, 120], c), 0.45 + 0.3 * c, 0.2)
 
   x.globalCompositeOperation = 'multiply'
-  enredaderas()
-  rachas()
+  if (!o.sola) {
+    enredaderas()
+    rachas()
+  }
 
   x.translate(cx, cy)
   x.scale(k, k)
@@ -98,7 +102,15 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
   const vx = o.dx / k
   const vy = o.dy / k
 
+  // Empieza cabizbaja, sin llegar a triste, y se yergue en los primeros números. La ola la vuelve a encoger un poco.
+  const pesar = limite(1 - suave(c / 0.4) + 0.5 * tension * c)
+
   tallo()
+  // La cabeza se inclina desde el cuello, donde el corazón se une al tallo.
+  const cuello = curva(TALLO, nuevo, 1)[0]
+  x.translate(cuello[0], cuello[1])
+  x.rotate(-0.13 * pesar)
+  x.translate(-cuello[0], -cuello[1])
   PETALOS.forEach((_, i) => petalo(i))
   corazon()
   polen()
@@ -115,7 +127,7 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
     x.globalCompositeOperation = 'multiply'
     ;[HOJA, HOJA, CORAL].forEach((color, n) => trazar(p.map(([a, b]): Punto => [a + (n - 1) * 26, b]), { color: css(color, 0.8), ancho: 11, hasta: suave(c * 6 - n * 0.4) }, n))
     HOJAS.forEach((h, n) => {
-      const hoja = curva(h, lazo)
+      const hoja = curva(h, lazo).map(([a, b]): Punto => [a, b + Math.abs(a - 692) * 0.3 * pesar * (1 - lazo)])
       if (lazo > 0) {
         x.globalCompositeOperation = 'source-over'
         const flor = n ? CORAL : ORQUIDEA
@@ -135,7 +147,7 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
     const s = suave(p)
     // Al despertar da un salto y se posa; con cada respiración, los diez se abren un poco.
     const brinco = quieto ? 1 : 1 + 0.2 * Math.sin(Math.PI * p) * (1 - p * 0.4)
-    const abre = 1 + 0.05 * o.aire - 0.07 * tension * c
+    const abre = 1 - 0.035 * pesar + 0.05 * o.aire - 0.07 * tension * c
     const px = CENTRO[0] + (entre(a[0], b[0], s) - CENTRO[0]) * abre * (1 + (brinco - 1) * 0.35) + vx * 0.25
     const py = CENTRO[1] + (entre(a[1], b[1], s) - CENTRO[1]) * abre * (1 + (brinco - 1) * 0.35) + vy * 0.25
     const rx = entre(a[2], b[2], s) * brinco
@@ -198,10 +210,10 @@ export function pintarFlor(x: CanvasRenderingContext2D, o: Trazo) {
     })
     trazar(p, { color: css(TINTA), ancho: entre(25, 17, nuevo), hasta: limite(o.dibujo * 2.4 - 0.4) }, 1)
 
-    const boca = centrar(curva(SONRISA, limite(nuevo - 0.35 * tension + 0.08 * o.aire)), 0.8)
-    trazar(boca.map(([a, b]): Punto => [a + 10, b - 26]), { color: css(CORAL, 0.85), ancho: 14, hasta: suave(c * 3 - 1.5) }, 3)
-    trazar(boca.map(([a, b]): Punto => [a - 4, b + 20]), { color: css(SOL, 0.95), ancho: 13, hasta: suave(c * 3 - 1.8) }, 4)
-    trazar(boca, { color: css(TINTA), ancho: entre(29, 20, nuevo), hasta: limite(o.dibujo * 4 - 3) }, 2)
+    const labios = centrar(boca(limite(suave(c * 1.15) * (1 - 0.7 * tension) + 0.08 * o.aire * nuevo)), 0.8)
+    trazar(labios.map(([a, b]): Punto => [a + 10, b - 26]), { color: css(CORAL, 0.85), ancho: 14, hasta: suave(c * 3 - 1.5) }, 3)
+    trazar(labios.map(([a, b]): Punto => [a - 4, b + 20]), { color: css(SOL, 0.95), ancho: 13, hasta: suave(c * 3 - 1.8) }, 4)
+    trazar(labios, { color: css(TINTA), ancho: entre(29, 20, nuevo), hasta: limite(o.dibujo * 4 - 3) }, 2)
     OJOS.forEach((ojo, n) => {
       const q = centrar(curva([ojo, ojo], 0), 0.8)
       trazar(q, { color: css(TINTA), ancho: 20, hasta: suave(c * 6 - 1.9 - n * 0.3) }, n)

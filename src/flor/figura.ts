@@ -31,7 +31,9 @@ export const CORAZON: Forma = [
   [[737, 695], [745, 560], [690, 440], [540, 428], [400, 415], [325, 520], [328, 640], [335, 800], [560, 960], [735, 1105], [960, 980], [1230, 800], [1238, 600], [1240, 490], [1160, 448], [1080, 450], [930, 460], [835, 570], [835, 695]],
   [[735, 610], [740, 470], [660, 330], [545, 330], [420, 330], [365, 450], [372, 580], [385, 790], [660, 960], [760, 1215], [860, 960], [1135, 790], [1148, 580], [1155, 450], [1100, 330], [975, 330], [860, 330], [780, 470], [785, 610]],
 ]
-export const SONRISA: Forma = [
+/** Con el impulso encima la boca es una línea sobria; la sonrisa del logo llega después. */
+const SERIA: readonly Punto[] = [[640, 832], [710, 820], [850, 820], [926, 836]]
+const SONRISA: Forma = [
   [[600, 758], [670, 895], [880, 900], [964, 776]],
   [[598, 680], [610, 975], [910, 975], [922, 680]],
 ]
@@ -73,6 +75,9 @@ export function curva([a, b]: Forma, t: number, finura = 14): Punto[] {
   }
   return salida
 }
+
+/** De la boca seria (0) a la sonrisa del logo (0,4) y a la de la pizarra (1). */
+export const boca = (animo: number) => (animo < 0.4 ? curva([SERIA, SONRISA[0]], animo / 0.4) : curva(SONRISA, (animo - 0.4) / 0.6))
 
 /** Cuánto ha despertado el pétalo `i`, de 0 a 1, según la calma. */
 export const despierto = (i: number, calma: number) => limite(calma * PETALOS.length - i)

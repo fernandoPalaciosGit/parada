@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { calma, DURACIONES } from '../dominio/cuenta'
 import { contraste } from '../ojo/pintar'
-import { despierto, PETALOS } from './figura'
+import { boca, despierto, PETALOS } from './figura'
 import { colorCifra, papel } from './pintar'
 
 it('la cifra se lee sobre el papel en toda la cuenta', () => {
@@ -14,4 +14,14 @@ it('cada número despierta un pétalo, y al terminar están los diez', () => {
     const c = calma({ paso, suelto: 0 })
     expect(PETALOS.filter((_, i) => despierto(i, c) > 0.999)).toHaveLength(paso)
   }
+})
+
+it('la boca empieza sobria y la sonrisa crece con la calma', () => {
+  // La y crece hacia abajo: cuanto más cuelga el centro respecto a las comisuras, más sonríe.
+  const sonrisa = (animo: number) => {
+    const p = boca(animo)
+    return p[Math.floor(p.length / 2)][1] - p[0][1]
+  }
+  expect(sonrisa(0)).toBeLessThan(5)
+  for (let a = 0.1; a <= 1; a += 0.1) expect(sonrisa(a)).toBeGreaterThan(sonrisa(a - 0.1))
 })
