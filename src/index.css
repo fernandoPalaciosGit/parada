@@ -1,7 +1,8 @@
 :root { color-scheme: dark; font-family: Nunito, ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; --tinta: #10252a; --claro: #f7efec; --coral: #d8402a }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent }
 /* Es un juego de tacto: nada se selecciona, se arrastra ni abre menús. */
-html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none; background: #050404; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+html, body, #root { height: 100%; overflow: hidden; overscroll-behavior: none; background: #b6aada; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+[data-modo=ojo], [data-modo=ojo] :is(body, #root) { background: #050404 }
 input { -webkit-user-select: text; user-select: text }
 button, input { font: inherit; color: inherit }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
@@ -54,8 +55,37 @@ input { height: 56px; border-radius: 18px; border: 1px solid #75615c; background
 @media (max-height: 620px) { .movil { width: 140px } }
 @media (prefers-reduced-motion: reduce) { .app, .boton { transition: none } }
 /* Texto previo a la app. Espera un momento antes de verse, para no parpadear al abrir. */
-.entrada { height: 100%; overflow-y: auto; max-width: 620px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top)) 24px 40px; color: var(--claro); font-size: 19px; line-height: 1.45; animation: entrar .3s .8s backwards }
+.entrada { height: 100%; overflow-y: auto; max-width: 620px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top)) 24px 40px; color: #341248; font-size: 19px; line-height: 1.45; animation: entrar .3s .8s backwards }
 .entrada h1 { position: static; transform: none }
 .entrada > * + * { margin-top: 18px }
 .entrada ol { padding-left: 24px; display: grid; gap: 10px }
 @keyframes entrar { from { opacity: 0 } }
+/* Cinta en la esquina. Solo la tela recibe el toque: el resto del cuadrado sigue siendo zona de pulsar. */
+.cinta { --lado: calc(116px + env(safe-area-inset-top)); position: absolute; top: 0; right: 0; width: var(--lado); height: var(--lado); padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .35)) }
+.tela { position: absolute; inset: 0; pointer-events: auto; clip-path: polygon(0 0, 60px 0, 100% calc(100% - 60px), 100% 100%); color: #341248; background: linear-gradient(45deg, transparent 50%, #f0b878 50%, #ffe6bd calc(50% + 5px), #ffe6bd calc(50% + 37px), #f0b878 calc(50% + 43px)) }
+.a-ojo .tela { background: linear-gradient(45deg, transparent 50%, #000 50%, #241816 calc(50% + 5px), #241816 calc(50% + 37px), #000 calc(50% + 43px)) }
+.dibujo { position: absolute; left: calc(50% + 15px); top: calc(50% - 15px); transform: translate(-50%, -50%) rotate(45deg); display: grid }
+/* La cinta está viva: un reflejo la recorre y su dibujo se mueve. */
+.reflejo { position: absolute; inset: 0; background: linear-gradient(135deg, transparent 44%, rgb(255 255 255 / .55) 50%, transparent 56%); animation: reflejo 5s 1.2s ease-in-out infinite backwards }
+.a-ojo .reflejo { opacity: .45 }
+.mini-flor { overflow: visible; animation: mecer 3.2s ease-in-out infinite }
+.petalo { fill: transparent; animation: encender 4.4s ease-in-out infinite backwards }
+.late { transform-box: fill-box; transform-origin: center; animation: latir 1.6s ease-in-out infinite }
+.mirada { animation: mirar 5s ease-in-out infinite }
+@keyframes reflejo { from { transform: translate(-60%, -60%) } 35%, to { transform: translate(60%, 60%) } }
+@keyframes mecer { 0%, 100% { transform: rotate(-9deg) } 50% { transform: rotate(9deg) } }
+@keyframes encender { 0%, 85%, 100% { fill: transparent } 20%, 60% { fill: var(--color) } }
+@keyframes latir { 0%, 45%, 100% { transform: scale(1) } 12% { transform: scale(1.16) } 28% { transform: scale(1.08) } }
+@keyframes mirar { 0%, 18%, 100% { transform: none } 24%, 42% { transform: translate(-3px, 2px) } 48%, 66% { transform: translate(3px, 1px) } 72%, 88% { transform: translate(0, 3.5px) } }
+@media (prefers-reduced-motion: reduce) { .reflejo { display: none } .mini-flor, .petalo, .late, .mirada { animation: none } .petalo { fill: var(--color) } }
+/* La flor lleva tinta berenjena y paneles cálidos. */
+.flor.oscura { color: #341248 }
+.flor .frase { color: #260a38 }
+.flor .panel:not(.oscuro) { background: #fff8ea; color: #341248 }
+.flor .panel.oscuro { background: #2b1040 }
+.flor .panel.oscuro input { background: #1c0a2b; border-color: #8a6ba3 }
+.flor .pasos li { background: #3d1c56 }
+.flor .pasos svg { color: #ffb218 }
+.flor .verde { background: #8a2a86 }
+.flor .tinta { background: #341248 }
+.flor .suave { background: #ffdfc2; color: #341248 }

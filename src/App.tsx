@@ -1,7 +1,9 @@
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { leer } from './datos'
+import { Cinta } from './Cinta'
+import { guardarModo, leer, leerModo, type Modo } from './datos'
 import { aire, avanzar, calma, frase, INICIO, numero, ola, subiendo, terminada, type Cuenta } from './dominio/cuenta'
+import { papelCss } from './flor/pintar'
 import { Icono } from './Iconos'
 import { useInstalacion } from './instalacion'
 import { Ojo, type Mando } from './ojo/Ojo'
@@ -19,7 +21,8 @@ export function App() {
   const [vista, setVista] = useState(REPOSO)
   const [hoja, setHoja] = useState<Hoja>(null)
   const [datos, setDatos] = useState(leer)
-  const { modo, instalar } = useInstalacion()
+  const [modo, setModo] = useState<Modo>(leerModo)
+  const { modo: instalacion, instalar } = useInstalacion()
   const mando = useRef<Mando>({ calma: 0, pulsado: false, dedo: null, aire: null, ola: 0, onda: 0 })
   const cuenta = useRef<Cuenta>(INICIO)
   const jugando = useRef(false)
@@ -64,8 +67,8 @@ export function App() {
   }, [vista.fin, vista.libre])
 
   useEffect(() => {
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', fondoCss(calma(cuenta.current)))
-  }, [vista])
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', (modo === 'flor' ? papelCss : fondoCss)(calma(cuenta.current)))
+  }, [vista, modo])
 
   useEffect(() => {
     const soltar = () => {
@@ -97,6 +100,10 @@ export function App() {
     return () => z?.removeEventListener('touchstart', sinLupa)
   }, [])
 
+  useEffect(() => {
+    document.documentElement.dataset.modo = modo
+  }, [modo])
+
   const situar = (e: PointerEvent<HTMLElement>) => {
     const c = e.currentTarget.getBoundingClientRect()
     mando.current.dedo = { x: e.clientX - c.left, y: e.clientY - c.top }
@@ -106,6 +113,11 @@ export function App() {
     jugando.current = true
     mando.current.onda = 0.4
     mando.current.pulsado = true
+  }
+  const cambiar = () => {
+    const otro = modo === 'ojo' ? 'flor' : 'ojo'
+    guardarModo(otro)
+    setModo(otro)
   }
   const cerrar = () => {
     if (hoja === 'guardar') setDatos(leer())
@@ -117,8 +129,8 @@ export function App() {
   const { jugando: enJuego, n, texto, sube, oscura, fin } = vista
   return (
     <MotionConfig reducedMotion="user">
-    <main className={oscura ? 'app oscura' : 'app'}>
-      <Ojo mando={mando} altura={hoja ? 0.25 : 0.55} alPintar={alPintar} alLatir={alLatir} />
+    <main className={modo === 'flor' ? 'app oscura flor' : oscura ? 'app oscura' : 'app'}>
+      <Ojo mando={mando} modo={modo} altura={hoja ? 0.25 : modo === 'flor' ? 0.52 : 0.55} alPintar={alPintar} alLatir={alLatir} />
       <button
         ref={zona}
         type="button"
@@ -171,7 +183,7 @@ export function App() {
             <div className="cuenta">
             <AnimatePresence initial={false}>
               {enJuego && !fin ? (
-                <Numero key={n} n={n} sube={sube} cuenta={cuenta} />
+                <Numero key={n} n={n} sube={sube} cuenta={cuenta} modo={modo} />
               ) : (
                 <motion.h1 key={fin ? 'fin' : 'reposo'} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(8px)' }} transition={{ duration: 0.6 }}>
                   {fin ? 'Ya puedes soltar' : 'Mantén pulsado'}
@@ -188,13 +200,14 @@ export function App() {
               <motion.button key="llamar" type="button" className="pastilla" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2, duration: 0.7 }} onClick={() => setHoja('seguimiento')}><Icono de="telefono" t={20} /> Llamar a mi seguimiento</motion.button>
             ) : (
               <motion.div key="inicio" className="inicio" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-                {modo && <button type="button" className="boton claro" onClick={() => (modo === 'directa' ? void instalar() : setHoja('instalar'))}>Instalar en mi móvil</button>}
+                {instalacion && <button type="button" className="boton claro" onClick={() => (instalacion === 'directa' ? void instalar() : setHoja('instalar'))}>Instalar en mi móvil</button>}
                 <button type="button" className="enlace" onClick={() => setHoja('guardar')}>{datos ? 'Cambiar mi seguimiento' : 'Añadir mi seguimiento'}</button>
               </motion.div>
             )}
           </div>
         </>
       )}
+      <AnimatePresence>{!hoja && !enJuego && <Cinta key="cinta" modo={modo} alCambiar={cambiar} />}</AnimatePresence>
       <AnimatePresence>
         {hoja === 'seguimiento' && <Seguimiento key="s" datos={datos} alCerrar={cerrar} alApagar={() => setHoja('apagar')} alGuardar={() => setHoja('guardar')} alRepetir={fin ? reposo : undefined} />}
         {hoja === 'apagar' && <Apagar key="a" alCerrar={cerrar} />}

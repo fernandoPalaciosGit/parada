@@ -1,4 +1,4 @@
 <!doctype html><body><script type="module">
-import { pintarOjo } from '/src/ojo/pintar.ts'
-window.icono = (n) => { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.fillStyle = '#050404'; x.fillRect(0, 0, n, n); pintarOjo(x, { cx: n/2, cy: n/2, R: n*.34, calma: 0, escala: 1, dx: 0, dy: 0, t: 0 }); return c.toDataURL('image/png') }
+import { pintarFlor } from '/src/flor/pintar.ts'
+window.icono = (n) => { const c = document.createElement('canvas'); c.width = c.height = n; pintarFlor(c.getContext('2d'), { W: n, H: n, cx: n/2, cy: n*.49, R: n*.35, calma: 1, escala: 1, golpe: 0, aire: 0, tension: 0, dibujo: 1, dx: 0, dy: 0, t: 0, quieto: true, sola: true }); return c.toDataURL('image/png') }
 </script>

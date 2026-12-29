@@ -1,4 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react'
+import type { Modo } from '../datos'
+import { pintarAros, pintarFlor } from '../flor/pintar'
 import { fondo, latido, pintarOjo, pintarOnda, TAPA } from './pintar'
 
 export type Mando = { calma: number; pulsado: boolean; dedo: { x: number; y: number } | null
@@ -12,6 +14,7 @@ export type Mando = { calma: number; pulsado: boolean; dedo: { x: number; y: num
 
 type Props = {
   mando: RefObject<Mando>
+  modo?: Modo
   /** Centro del ojo, en fracción del alto. */
   altura?: number
   /** Se llama en cada fotograma con los segundos transcurridos. */
@@ -21,11 +24,11 @@ type Props = {
 
 const quieto = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function Ojo({ mando, altura = 0.56, alPintar, alLatir }: Props) {
+export function Ojo({ mando, modo = 'ojo', altura = 0.56, alPintar, alLatir }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null)
-  const avisos = useRef({ alPintar, alLatir, altura })
+  const avisos = useRef({ alPintar, alLatir, altura, modo })
   useEffect(() => {
-    avisos.current = { alPintar, alLatir, altura }
+    avisos.current = { alPintar, alLatir, altura, modo }
   })
 
   useEffect(() => {
@@ -36,6 +39,9 @@ export function Ojo({ mando, altura = 0.56, alPintar, alLatir }: Props) {
     const pos = { x: 0, y: 0, vx: 0, vy: 0, alto: avisos.current.altura }
     const ondas: { x: number; y: number; vida: number; fuerza: number }[] = []
     let tamano = 1
+    // De 0 (ojo) a 1 (flor): el cambio barre la pantalla desde la cinta.
+    let paso = avisos.current.modo === 'flor' ? 1 : 0
+    let dibujo = 0, tension = 0
     const medir = () => {
       const q = Math.min(devicePixelRatio || 1, 2)
       W = cv.clientWidth
@@ -77,11 +83,6 @@ export function Ojo({ mando, altura = 0.56, alPintar, alLatir }: Props) {
         pos.x += pos.vx * h
         pos.y += pos.vy * h
       }
-      const g = x.createLinearGradient(0, 0, 0, H)
-      g.addColorStop(0, `rgb(${fondo(Math.max(0, c - 0.13)).map(Math.round).join()})`)
-      g.addColorStop(1, `rgb(${fondo(c).map(Math.round).join()})`)
-      x.fillStyle = g
-      x.fillRect(0, 0, W, H)
       // En reposo manda el latido; al jugar, la respiración ocupa su lugar poco a poco.
       const hecho = mando.current.calma
       const meta = aire === null ? 1 : 0.95 + 0.2 * aire * Math.min(1, 0.45 + hecho * 2) + 0.1 * ola
@@ -92,12 +93,37 @@ export function Ojo({ mando, altura = 0.56, alPintar, alLatir }: Props) {
         ondas.push({ x: dedo?.x ?? cx, y: dedo?.y ?? cy, vida: 0, fuerza: mando.current.onda })
         mando.current.onda = 0
       }
-      for (const o of ondas) {
-        o.vida += dt / 2.6
-        if (!quieto() && o.vida < 1) pintarOnda(x, o.x, o.y, o.vida, H * 0.75, c, o.fuerza)
-      }
+      for (const o of ondas) o.vida += dt / 2.6
       if (ondas[0]?.vida >= 1) ondas.shift()
-      pintarOjo(x, { cx, cy, R, calma: c, escala, dx: pos.x, dy: pos.y, t })
+
+      const destino = avisos.current.modo === 'flor' ? 1 : 0
+      paso = quieto() ? destino : paso + Math.sign(destino - paso) * Math.min(Math.abs(destino - paso), dt / 0.9)
+      dibujo = paso === 0 ? 0 : quieto() ? 1 : Math.min(1, dibujo + dt / 2.2)
+      // El impulso aprieta al empezar y cuando vuelve la ola; en reposo la flor está limpia.
+      const aprieto = aire === null ? 0 : Math.max(ola, 0.75 * Math.max(0, 1 - hecho * 3.5))
+      tension += (aprieto - tension) * Math.min(1, dt * 3)
+
+      if (paso < 1) {
+        const g = x.createLinearGradient(0, 0, 0, H)
+        g.addColorStop(0, `rgb(${fondo(Math.max(0, c - 0.13)).map(Math.round).join()})`)
+        g.addColorStop(1, `rgb(${fondo(c).map(Math.round).join()})`)
+        x.fillStyle = g
+        x.fillRect(0, 0, W, H)
+        for (const o of ondas) if (!quieto() && o.vida < 1) pintarOnda(x, o.x, o.y, o.vida, H * 0.75, c, o.fuerza)
+        pintarOjo(x, { cx, cy, R, calma: c, escala, dx: pos.x, dy: pos.y, t })
+      }
+      if (paso > 0) {
+        x.save()
+        if (paso < 1) {
+          x.beginPath()
+          x.arc(W, 0, Math.hypot(W, H) * paso * paso * (3 - 2 * paso), 0, Math.PI * 2)
+          x.clip()
+        }
+        const abre = quieto() ? 1 : 1 + (tamano - 1) * 0.6
+        pintarFlor(x, { W, H, cx, cy, R, calma: c, escala: abre, golpe: latido(fase) * (1 - 0.6 * hecho), aire: aire ?? 0, tension, dibujo, dx: pos.x, dy: pos.y, t, quieto: quieto() })
+        for (const o of ondas) if (!quieto() && o.vida < 1) pintarAros(x, o.x, o.y, o.vida, H * 0.6, o.fuerza)
+        x.restore()
+      }
       raf = requestAnimationFrame(pintar)
     }
     raf = requestAnimationFrame(pintar)

@@ -1,12 +1,14 @@
 import { motion, useAnimationFrame, useReducedMotion } from 'motion/react'
 import { useRef, type RefObject } from 'react'
 import { calma, encogido, numero, type Cuenta } from '../dominio/cuenta'
+import type { Modo } from '../datos'
+import { cifraCss } from '../flor/pintar'
 import { numeroCss } from '../ojo/pintar'
 
-type Props = { n: number; sube: boolean; cuenta: RefObject<Cuenta> }
+type Props = { n: number; sube: boolean; cuenta: RefObject<Cuenta>; modo: Modo }
 
 /** La cifra se aleja sin pausa mientras dura, salvo al coger aire, y la siguiente vuelve a nacer a tamaño completo. */
-export function Numero({ n, sube, cuenta }: Props) {
+export function Numero({ n, sube, cuenta, modo }: Props) {
   const cifra = useRef<HTMLSpanElement>(null)
   const quieto = useReducedMotion()
   useAnimationFrame(() => {
@@ -19,7 +21,7 @@ export function Numero({ n, sube, cuenta }: Props) {
   return (
     <motion.div
       className="numero"
-      style={{ color: numeroCss(calma({ paso: 10 - n, suelto: 0 })) }}
+      style={{ color: (modo === 'flor' ? cifraCss : numeroCss)(calma({ paso: 10 - n, suelto: 0 })) }}
       initial={{ opacity: 0, scale: 0.82, filter: 'blur(12px)' }}
       animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
       exit={{ opacity: 0, scale: 0.7, filter: 'blur(18px)' }}
