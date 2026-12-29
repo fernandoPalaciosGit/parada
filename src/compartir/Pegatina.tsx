@@ -1,18 +1,53 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
-import { Icono } from '../Iconos'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Codigo } from './Codigo'
-import { APP, enviar, type Envio } from './enviar'
-import { abierta, apretada, avance, pintarSolapa, plegar, recorte, reposo, type P } from './pliegue'
+import './pegatina.css'
+import { enviar, type Enlace, type Envio } from './enviar'
+import { abierta, apretada, avance, pintarSolapa, plegar, recorte, reposo, viento, type P } from './pliegue'
 
-const AVISOS: Partial<Record<Envio, string>> = { copiada: 'Enlace copiado', fallo: 'No se ha podido enviar. Enseña el código.' }
-/** Muelles: el de la mano apenas rebota; el de volver, un poco. */
+const TEXTOS = {
+  compartir: 'Compartir la app',
+  volver: 'Volver a pegar la app',
+  cerrar: 'Cerrar',
+  titulo: 'Enséñala',
+  guia: 'Que apunten con la cámara',
+  enviar: 'Enviarla a alguien',
+  copiada: 'Enlace copiado',
+  fallo: 'No se ha podido enviar. Enseña el código.',
+}
+export type TextosPegatina = typeof TEXTOS
+
+/** Muelles, como [rigidez, freno]: el de la mano apenas rebota; el de volver, un poco. */
 const MANO = [900, 60] as const
+const AIRE = [600, 40] as const
 const SUELTA = [150, 19] as const
+/** Hasta aquí la solapa se pinta entera en el lienzo y la página no se toca: el viento sale barato y se puede desplazar. */
+const PEQUENA = 170
 
-type Props = { pagina: RefObject<HTMLElement | null>; visible: boolean; alAbrir: (abierta: boolean) => void }
+const Trazo = ({ d }: { d: string }) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+
+type Props = {
+  /** La página entera: es lo que se despega. */
+  children: ReactNode
+  visible: boolean
+  app: Enlace
+  /** El QR de `app.url`, ya calculado. */
+  qr: readonly string[]
+  /** Color del texto y del código, en hexadecimal. Tiene que ser oscuro o la cámara no lo lee. */
+  tinta: string
+  /** Colores del confeti que forma el código. */
+  colores: readonly string[]
+  textos?: TextosPegatina
+  /** Otra forma de enviar, para quien no tenga la del navegador. */
+  mandar?: (datos: Enlace) => Promise<Envio>
+}
 
 /** La app es una pegatina: su esquina gastada se levanta y debajo está el código para compartirla. */
-export function Pegatina({ pagina, visible, alAbrir }: Props) {
+export function Pegatina({ children, visible, app, qr, tinta, colores, textos: t = TEXTOS, mandar = enviar }: Props) {
+  const pagina = useRef<HTMLDivElement>(null)
   const lienzo = useRef<HTMLCanvasElement>(null)
   const debajo = useRef<HTMLElement>(null)
   const titulo = useRef<HTMLHeadingElement>(null)
@@ -20,7 +55,7 @@ export function Pegatina({ pagina, visible, alAbrir }: Props) {
   const [esta, setEsta] = useState(false)
   const [aviso, setAviso] = useState('')
   const mover = useRef<(a: (W: number, H: number) => P, muelle?: readonly [number, number]) => void>(() => {})
-  const f = useRef({ W: 0, H: 0, p: [0, 0] as P, agarre: null as null | { id: number; x: number; y: number; p: P; lejos: number; ux: number; uy: number; v: number; t: number }, asomada: 0, abierta: false, visible: false })
+  const f = useRef({ W: 0, H: 0, p: [0, 0] as P, agarre: null as null | { id: number; x: number; y: number; p: P; lejos: number; ux: number; uy: number; v: number; t: number }, asomada: 0, abierta: false, visible: false, racha: 0 })
 
   useEffect(() => {
     const cv = lienzo.current
@@ -36,17 +71,29 @@ export function Pegatina({ pagina, visible, alAbrir }: Props) {
       const { W, H } = e
       x.clearRect(0, 0, W, H)
       const pl = plegar(W, H, e.p)
-      if (pagina.current) pagina.current.style.clipPath = pl ? recorte(pl.queda) : ''
-      if (debajo.current) debajo.current.style.visibility = pl ? 'visible' : 'hidden'
-      if (!pl) return
       const lejos = Math.hypot(e.p[0] - W, e.p[1] - H)
-      const flecha = Math.min(1, Math.max(0, (lejos - 95) / 40)) * Math.min(1, Math.max(0, (420 - lejos) / 160))
-      pintarSolapa(x, W, H, pl, flecha)
+      const grande = e.abierta || lejos > PEQUENA
+      const hoja = pagina.current
+      if (hoja) {
+        if (pl && grande) {
+          // El recorte va en las medidas de la página, que puede estar desplazada.
+          const a = cv.getBoundingClientRect()
+          const b = hoja.getBoundingClientRect()
+          hoja.style.clipPath = recorte(pl.queda.map(([px, py]) => [px + a.left - b.left, py + a.top - b.top]))
+        } else if (hoja.style.clipPath) hoja.style.clipPath = ''
+      }
+      if (debajo.current) debajo.current.style.visibility = pl && grande ? 'visible' : 'hidden'
+      if (!pl) return
+      const flecha = Math.min(1, Math.max(0, (lejos - 75) / 35)) * Math.min(1, Math.max(0, (420 - lejos) / 160))
+      pintarSolapa(x, W, H, pl, flecha, !grande)
     }
     const paso = (ahora: number) => {
       const dt = Math.min(0.032, antes ? (ahora - antes) / 1000 : 0.016)
       antes = ahora
-      const m = meta(e.W, e.H)
+      const aire = e.racha ? viento((ahora - e.racha) / 1000) : ([0, 0] as const)
+      if (e.racha && ahora - e.racha > 100 && !aire[0]) e.racha = 0
+      const base = meta(e.W, e.H)
+      const m: P = [base[0] + aire[0], base[1] + aire[1]]
       const p: [number, number] = [e.p[0], e.p[1]]
       for (let n = 0; n < 4; n++) {
         const h = dt / 4
@@ -55,7 +102,7 @@ export function Pegatina({ pagina, visible, alAbrir }: Props) {
           p[i] += v[i] * h
         }
       }
-      const quieta = Math.hypot(m[0] - p[0], m[1] - p[1]) < 0.3 && Math.hypot(v[0], v[1]) < 3
+      const quieta = !e.racha && Math.hypot(m[0] - p[0], m[1] - p[1]) < 0.3 && Math.hypot(v[0], v[1]) < 3
       e.p = quieta ? m : p
       pintar()
       raf = quieta ? 0 : requestAnimationFrame(paso)
@@ -64,6 +111,7 @@ export function Pegatina({ pagina, visible, alAbrir }: Props) {
     mover.current = (a, muelle = SUELTA) => {
       meta = a
       ;[k, c] = muelle
+      e.racha = 0
       if (matchMedia('(prefers-reduced-motion: reduce)').matches && !e.agarre) {
         e.p = a(e.W, e.H)
         pintar()
@@ -82,21 +130,28 @@ export function Pegatina({ pagina, visible, alAbrir }: Props) {
     const ro = new ResizeObserver(medir)
     ro.observe(cv)
     medir()
-    // De vez en cuando el aire la mueve: está viva, pero no pide atención.
-    const aire = setInterval(() => {
-      if (!e.visible || e.abierta || e.agarre || e.asomada || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      v[0] -= 130
-      v[1] -= 110
-      mover.current(reposo)
-    }, 6000)
+    // El viento la mueve a ráfagas; entre una y otra no se pinta nada.
+    const soplar = setInterval(() => {
+      if (!e.visible || e.abierta || e.agarre || e.asomada || raf || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      mover.current(reposo, AIRE)
+      e.racha = performance.now()
+    }, 1400)
+    const alDesplazar = () => e.abierta && pintar()
+    addEventListener('scroll', alDesplazar, { passive: true })
+    // iOS abre su lupa de texto al mantener el dedo; solo lo evita cancelar el toque.
+    const sinLupa = (ev: TouchEvent) => ev.target === asa.current && ev.cancelable && ev.preventDefault()
+    const raiz = cv.parentElement
+    raiz?.addEventListener('touchstart', sinLupa, { passive: false })
     const hoja = pagina.current
     return () => {
-      clearInterval(aire)
+      clearInterval(soplar)
+      removeEventListener('scroll', alDesplazar)
+      raiz?.removeEventListener('touchstart', sinLupa)
       cancelAnimationFrame(raf)
       ro.disconnect()
       if (hoja) hoja.style.clipPath = ''
     }
-  }, [pagina])
+  }, [])
 
   useEffect(() => {
     f.current.visible = visible
@@ -110,10 +165,9 @@ export function Pegatina({ pagina, visible, alAbrir }: Props) {
     f.current.abierta = si
     setEsta(si)
     setAviso('')
-    alAbrir(si)
     if (!si) asa.current?.focus({ preventScroll: true })
     mover.current(si ? abierta : reposo, si ? [70, 16] : [95, 16])
-  }, [alAbrir])
+  }, [])
 
   useEffect(() => {
     if (esta) titulo.current?.focus({ preventScroll: true })
@@ -142,29 +196,32 @@ export function Pegatina({ pagina, visible, alAbrir }: Props) {
     poner(e.abierta ? va > 0.85 && rapido < 0.6 : va > 0.22 || rapido < -0.7)
   }
 
-  const mandar = async () => {
+  const alEnviar = async () => {
     setAviso('')
-    setAviso(AVISOS[await enviar(APP)] ?? '')
+    const r = await mandar(app)
+    setAviso(r === 'copiada' || r === 'fallo' ? t[r] : '')
   }
+  const direccion = new URL(app.url).host
 
   return (
-    <>
-      <section ref={debajo} className="debajo" style={{ visibility: 'hidden' }} inert={!esta} role="dialog" aria-label="Compartir Parada" onKeyDown={(ev) => ev.key === 'Escape' && poner(false)}>
-        <button type="button" className="cerrar" aria-label="Cerrar" onClick={() => poner(false)}><Icono de="cerrar" /></button>
-        <h2 ref={titulo} tabIndex={-1}>Enséñala</h2>
-        <p>Que apunten con la cámara</p>
-        <Codigo listo={esta} />
-        <p className="direccion">parada.estoyenello.app</p>
-        <button type="button" className="boton tinta" onClick={() => void mandar()}><Icono de="compartir" /> Enviarla a alguien</button>
-        <p className="aviso" role="status">{aviso}</p>
+    <div className="cp" style={{ '--cp-tinta': tinta } as CSSProperties}>
+      <div ref={pagina} className="cp-pagina" inert={esta}>{children}</div>
+      <section ref={debajo} className="cp-debajo" style={{ visibility: 'hidden' }} inert={!esta} role="dialog" aria-label={t.titulo} onKeyDown={(ev) => ev.key === 'Escape' && poner(false)}>
+        <button type="button" className="cp-cerrar" aria-label={t.cerrar} onClick={() => poner(false)}><Trazo d="M6 6l12 12M18 6 6 18" /></button>
+        <h2 ref={titulo} tabIndex={-1}>{t.titulo}</h2>
+        <p>{t.guia}</p>
+        <Codigo qr={qr} tinta={tinta} colores={colores} listo={esta} nombre={`QR: ${direccion}`} />
+        <p className="cp-direccion">{direccion}</p>
+        <button type="button" className="cp-enviar" onClick={() => void alEnviar()}><Trazo d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2" /> {t.enviar}</button>
+        <p className="cp-aviso" role="status">{aviso}</p>
       </section>
-      <canvas ref={lienzo} className="solapa" aria-hidden="true" />
+      <canvas ref={lienzo} className="cp-solapa" aria-hidden="true" />
       {visible && (
         <button
           ref={asa}
           type="button"
-          className={esta ? 'asa arriba-izquierda' : 'asa'}
-          aria-label={esta ? 'Volver a pegar la app' : 'Compartir la app'}
+          className={esta ? 'cp-asa cp-abierta' : 'cp-asa'}
+          aria-label={esta ? t.volver : t.compartir}
           aria-expanded={esta}
           onPointerDown={(ev) => {
             const e = f.current
@@ -192,6 +249,6 @@ export function Pegatina({ pagina, visible, alAbrir }: Props) {
           onClick={(ev) => ev.detail === 0 && poner(!esta)}
         />
       )}
-    </>
+    </div>
   )
 }

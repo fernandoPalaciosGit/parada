@@ -82,9 +82,17 @@ export function plegar(W: number, H: number, punta: P): Pliegue | null {
 
 export const recorte = (pol: readonly P[]) => `polygon(${pol.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`
 
-export const reposo = (W: number, H: number): P => [W - 60, H - 52]
-export const apretada = (W: number, H: number): P => [W - 108, H - 100]
+export const reposo = (W: number, H: number): P => [W - 42, H - 36]
+export const apretada = (W: number, H: number): P => [W - 92, H - 84]
 export const abierta = (W: number, H: number): P => [-W * 0.95, -H * 0.72]
+const RACHA = 2.8
+/** Ráfaga de viento sobre la esquina: lo que se aparta la punta a los `t` segundos. Acaba donde empezó. */
+export function viento(t: number): P {
+  if (t <= 0 || t >= RACHA) return [0, 0]
+  const fuerza = Math.sin((Math.PI * t) / RACHA) ** 1.5
+  return [-fuerza * (11 + 7 * Math.sin(t * 12)), -fuerza * (9 + 7 * Math.sin(t * 12 + 1.1))]
+}
+
 /** Cuánto se ha levantado, de 0 (reposo) a 1 (abierta). */
 export function avance(W: number, H: number, p: P) {
   const a = reposo(W, H)
@@ -101,8 +109,11 @@ const trazar = (x: CanvasRenderingContext2D, pol: readonly P[]) => {
   x.closePath()
 }
 
-/** Dibuja el reverso de la pegatina. `flecha` (0 a 1) enseña hacia dónde tirar. */
-export function pintarSolapa(x: CanvasRenderingContext2D, W: number, H: number, f: Pliegue, flecha: number) {
+/** Papel de debajo. Debe coincidir con .cp-debajo en pegatina.css. */
+const PAPEL = '#f9eed8'
+
+/** Dibuja el reverso de la pegatina. `flecha` (0 a 1) enseña hacia dónde tirar; `tapar` pinta también el papel de debajo. */
+export function pintarSolapa(x: CanvasRenderingContext2D, W: number, H: number, f: Pliegue, flecha: number, tapar: boolean) {
   const giro = Math.atan2(f.normal[1], f.normal[0])
   const banda = (a: number, b: number, colores: readonly (readonly [number, string])[]) => {
     const g = x.createLinearGradient(f.centro[0] + f.normal[0] * a, f.centro[1] + f.normal[1] * a, f.centro[0] + f.normal[0] * b, f.centro[1] + f.normal[1] * b)
@@ -113,6 +124,10 @@ export function pintarSolapa(x: CanvasRenderingContext2D, W: number, H: number, 
   x.save()
   trazar(x, f.hueco)
   x.clip()
+  if (tapar) {
+    x.fillStyle = PAPEL
+    x.fillRect(0, 0, W, H)
+  }
   const s = Math.min(70, f.largo * 0.9)
   x.fillStyle = banda(-s, 0, [[0, 'rgb(60 30 10 / 0)'], [1, 'rgb(60 30 10 / .42)']])
   x.fillRect(0, 0, W, H)
@@ -140,7 +155,7 @@ export function pintarSolapa(x: CanvasRenderingContext2D, W: number, H: number, 
     x.fill()
   }
   // Arrugas de haberla levantado antes.
-  for (const [lejos, largo, o] of [[17, 40, 0.3], [25, 62, 0.22], [62, 110, 0.13]] as const) {
+  for (const [lejos, largo, o] of [[11, 26, 0.3], [17, 40, 0.22], [58, 110, 0.13]] as const) {
     x.save()
     x.translate(f.centro[0] + f.normal[0] * (f.largo - lejos), f.centro[1] + f.normal[1] * (f.largo - lejos))
     x.rotate(giro)

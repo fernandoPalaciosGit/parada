@@ -1,29 +1,32 @@
-import { useEffect, useRef } from 'react'
-import { QR } from './qr'
+import { useEffect, useMemo, useRef } from 'react'
 
-const TINTA = [52, 18, 72]
-const COLORES = [[255, 178, 24], [255, 98, 72], [206, 78, 190]]
-const N = QR.length
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 const azar = (n: number) => {
   const s = Math.sin(n * 91.7) * 9301.13
   return s - Math.floor(s)
 }
-const MODULOS = QR.flatMap((fila, j) => [...fila].flatMap((c, i) => (c === '#' ? [{ i, j }] : []))).map((m, k) => ({ ...m, a: azar(k + 1) * 6.283, e: Math.sqrt(azar(k + 900)), r: azar(k + 1800), c: COLORES[k % 3] }))
 
-/** El QR. Los cuadros esperan sueltos, como confeti de pétalos, y se ordenan al abrir. */
-export function Codigo({ listo }: { listo: boolean }) {
+type Props = { qr: readonly string[]; tinta: string; colores: readonly string[]; listo: boolean; nombre: string }
+
+/** El QR. Los cuadros esperan sueltos, como confeti, y se ordenan al abrir. */
+export function Codigo({ qr, tinta, colores, listo, nombre }: Props) {
   const lienzo = useRef<HTMLCanvasElement>(null)
+  const modulos = useMemo(
+    () => qr.flatMap((fila, j) => [...fila].flatMap((c, i) => (c === '#' ? [{ i, j }] : []))).map((m, k) => ({ ...m, a: azar(k + 1) * 6.283, e: Math.sqrt(azar(k + 900)), r: azar(k + 1800), c: rgb(colores[k % colores.length]) })),
+    [qr, colores],
+  )
   useEffect(() => {
+    const TINTA = rgb(tinta)
     const cv = lienzo.current
     const x = cv?.getContext('2d')
     if (!cv || !x) return
     // Cada cuadro mide píxeles enteros: sin rendijas, la cámara lo lee mejor.
     const u = 8
-    const margen = 10
-    cv.width = cv.height = (N + margen * 2) * u
+    const margen = 5
+    cv.width = cv.height = (qr.length + margen * 2) * u
     const pintar = (t: number) => {
       x.clearRect(0, 0, cv.width, cv.height)
-      for (const m of MODULOS) {
+      for (const m of modulos) {
         const v = Math.min(1, Math.max(0, t * 1.5 - m.r * 0.5))
         const q = v * v * (3 - 2 * v)
         const b = Math.sin(q * Math.PI) * 5 * u
@@ -52,6 +55,6 @@ export function Codigo({ listo }: { listo: boolean }) {
     }
     raf = requestAnimationFrame(paso)
     return () => cancelAnimationFrame(raf)
-  }, [listo])
-  return <canvas ref={lienzo} className="codigo" role="img" aria-label="Código QR de parada.estoyenello.app" />
+  }, [listo, modulos, qr, tinta])
+  return <canvas ref={lienzo} className="cp-codigo" role="img" aria-label={nombre} />
 }

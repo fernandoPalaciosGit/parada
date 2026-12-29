@@ -1,6 +1,7 @@
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { enviar, petalo } from './enviar'
+import { petalo } from './app'
+import { enviar } from './enviar'
 
 export const Petalo = ({ t = 84 }: { t?: number }) => (
   <svg width={t} height={t} viewBox="-48 -46 96 96" aria-hidden="true">

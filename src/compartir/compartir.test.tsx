@@ -4,9 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import index from '../../index.html?raw'
 import { App } from '../App'
 import { TOTAL } from '../dominio/cuenta'
-import { APP, enviar } from './enviar'
+import { APP } from './app'
+import { enviar } from './enviar'
 import { paginaPetalo } from './petalo'
-import { abierta, avance, plegar, reposo } from './pliegue'
+import { abierta, avance, plegar, reposo, viento } from './pliegue'
 import { QR } from './qr'
 
 let pintar: (dt: number) => void = () => {}
@@ -49,10 +50,13 @@ describe('la pegatina', () => {
   it('en reposo solo tapa la esquina, y abierta deja casi toda la pantalla libre', () => {
     const [W, H] = [390, 844]
     const quieta = plegar(W, H, reposo(W, H))!
-    for (const [x, y] of quieta.solapa) expect(x > W - 75 && y > H - 75).toBe(true)
+    for (const [x, y] of quieta.solapa) expect(x > W - 55 && y > H - 55).toBe(true)
     expect(avance(W, H, reposo(W, H))).toBe(0)
     expect(avance(W, H, abierta(W, H))).toBe(1)
     expect(plegar(W, H, [W, H])).toBeNull()
+    // El viento la mueve poco y la deja donde estaba.
+    for (let t = 0; t < 4; t += 0.05) expect(Math.hypot(...viento(t))).toBeLessThan(26)
+    expect(viento(3)).toEqual([0, 0])
   })
 
   it('un toque la asoma, el segundo la abre, y desde ahí se envía', async () => {

@@ -1,7 +1,9 @@
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Cinta } from './Cinta'
+import { APP } from './compartir/app'
 import { Pegatina } from './compartir/Pegatina'
+import { QR } from './compartir/qr'
 import { Regalo } from './compartir/Regalo'
 import { guardarModo, leer, leerModo, type Modo } from './datos'
 import { aire, avanzar, calma, frase, INICIO, numero, ola, subiendo, terminada, type Cuenta } from './dominio/cuenta'
@@ -19,12 +21,12 @@ type Hoja = null | 'seguimiento' | 'apagar' | 'instalar' | 'guardar'
 type Vista = { jugando: boolean; n: number; texto: string; sube: boolean; oscura: boolean; fin: boolean; libre: boolean }
 const REPOSO: Vista = { jugando: false, n: 10, texto: '', sube: false, oscura: false, fin: false, libre: false }
 
+const PETALOS_SUELTOS = ['#ffb218', '#ff6248', '#ce4ebe']
+
 export function App() {
   const [vista, setVista] = useState(REPOSO)
   const [hoja, setHoja] = useState<Hoja>(null)
   const [regalo, setRegalo] = useState(false)
-  const [compartiendo, setCompartiendo] = useState(false)
-  const pagina = useRef<HTMLDivElement>(null)
   const [datos, setDatos] = useState(leer)
   const [modo, setModo] = useState<Modo>(leerModo)
   const { modo: instalacion, instalar } = useInstalacion()
@@ -142,7 +144,7 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
     <main className={modo === 'flor' ? 'app oscura flor' : oscura ? 'app oscura' : 'app'}>
-      <div ref={pagina} className="pagina" inert={compartiendo}>
+      <Pegatina visible={!hoja && !enJuego} app={APP} qr={QR} tinta="#341248" colores={PETALOS_SUELTOS}>
       <Ojo mando={mando} modo={modo} altura={hoja ? 0.25 : modo === 'flor' ? 0.52 : 0.55} alPintar={alPintar} alLatir={alLatir} />
       <button
         ref={zona}
@@ -229,8 +231,7 @@ export function App() {
         {hoja === 'instalar' && <Instalar key="i" alCerrar={cerrar} />}
         {hoja === 'guardar' && <Guardar key="g" datos={datos} alCerrar={cerrar} />}
       </AnimatePresence>
-      </div>
-      <Pegatina pagina={pagina} visible={!hoja && !enJuego} alAbrir={setCompartiendo} />
+      </Pegatina>
     </main>
     </MotionConfig>
   )
