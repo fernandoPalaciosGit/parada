@@ -89,3 +89,10 @@ input { height: 56px; border-radius: 18px; border: 1px solid #75615c; background
 .flor .verde { background: #8a2a86 }
 .flor .tinta { background: #341248 }
 .flor .suave { background: #ffdfc2; color: #341248 }
+/* La pegatina (src/compartir/) se queda en la columna de la app, también en pantallas anchas. */
+.app .cp-pagina, .app .cp-debajo, .app .cp-solapa, .app .cp-asa { position: absolute }
+.app .cp-pagina { inset: 0; overflow: hidden }
+/* El pétalo que se regala. */
+.regalo { display: grid; justify-items: center; gap: 4px; width: 100% }
+.petalo-suelto { border: 0; padding: 14px; background: none; touch-action: none; cursor: grab; line-height: 0; filter: drop-shadow(0 8px 10px rgb(150 50 30 / .3)) }
+.regalo p { font-size: 21px; font-weight: 600; min-height: 1.4em }
